@@ -1,0 +1,18 @@
+import {detectKind,fmtSize,csvToJson,mdToHtml,dedupe,wordCount,actionsFor} from "./lib/file.ts";
+let p=0,f=0;const t=(n:string,c:boolean)=>{c?p++:(f++,console.log("FAIL",n))};
+t("png magic",detectKind("x.bin","",new Uint8Array([0x89,0x50,0x4e,0x47]))==="image");
+t("jpg magic",detectKind("x","",new Uint8Array([0xff,0xd8,0xff]))==="image");
+t("pdf magic",detectKind("x","",new Uint8Array([0x25,0x50,0x44,0x46]))==="pdf");
+t("zip magic",detectKind("x","",new Uint8Array([0x50,0x4b,3,4]))==="zip");
+t("mp4",detectKind("x","",new Uint8Array([0,0,0,24,0x66,0x74,0x79,0x70]))==="video");
+t("csv ext",detectKind("a.csv","",new Uint8Array([97]))==="csv");
+t("json ext",detectKind("a.json","",new Uint8Array([123]))==="json");
+t("svg",detectKind("a.svg","image/svg+xml",new Uint8Array([60]))==="image");
+t("size",fmtSize(2048)==="2.0 KB");
+t("csvjson",csvToJson("a,b\n1,2")[0].b==="2");
+t("md",mdToHtml("# Hi").includes("<h1>Hi</h1>"));
+t("dedupe",dedupe("a\na\nb")==="a\nb");
+t("words",wordCount("one two\nthree").words===3);
+t("img actions",actionsFor("image").includes("Remove background"));
+t("pdf actions",actionsFor("pdf").includes("Extract text"));
+console.log(p+"/"+(p+f)+" pass");if(f)process.exit(1);
